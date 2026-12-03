@@ -1,25 +1,29 @@
-# 🦀 rust-manager (crab-top)
+<img width="1919" height="1079" alt="Ekran görüntüsü 2026-12-04 011753" src="https://github.com/user-attachments/assets/59a9010b-38d8-43be-a64c-03c1031f590d" />
+<img width="1107" height="618" alt="Ekran görüntüsü 2026-12-04 011805" src="https://github.com/user-attachments/assets/dce5a84e-dc8e-4f15-ab6e-fd554fe1690a" />
+<img width="1917" height="1039" alt="Ekran görüntüsü 2026-12-04 012159" src="https://github.com/user-attachments/assets/7068c2e8-e537-462c-b6cf-4550d67e0165" />
+
+# rust-manager (crab-top)
 
 > Windows 11 için saf Rust ile yazılmış; ışık hızında, etkileşimli terminal Görev Yöneticisi ve Süreç İzleyici.  
 > C++ tuzakları yok. Bellek sızıntısı yok. Çalışma zamanı takılması yok.
 
 ---
 
-## ⚡ Özellikler
+## Özellikler
 
-- 📊 **Gerçek Zamanlı Göstergeler:** Dinamik renk eşiklerine sahip görsel CPU ve RAM kullanım göstergeleri.
-- 📈 **CPU Geçmiş Grafiği (*Sparkline*):** Küresel işlemci yükünün canlı kayan grafiği.
-- 📋 **Etkileşimli Süreç Tablosu:**
-  - `↑` / `↓` veya Vim tuşlarıyla (`j` / `k`) akıcı gezinin.
-  - **Bellek (`m`)**, **CPU (`c`)**, **PID (`p`)** veya **Ad (`n`)** ölçütüne göre anında sıralayın.
-  - `/` tuşuyla süreçleri anlık arayın ve filtreleyin.
-  - Kontrolden çıkan veya donmuş süreçleri `Shift + K` ya da `Del` ile sonlandırın.
-- 🛡️ **Bellek Güvenli:** %100 güvenli Rust, sıfır `unsafe` bloğu, sınır kontrollü sistem telemetrisi.
-- 🪶 **Ultra Hafif:** Yaklaşık ~2 MB RAM kullanır ve boştayken ~%0 CPU tüketir.
+- **Gerçek Zamanlı Göstergeler:** Dinamik renk eşiklerine sahip görsel CPU ve RAM kullanım göstergeleri.
+- **CPU Geçmiş Grafiği (*Sparkline*):** Küresel işlemci yükünün canlı kayan grafiği.
+- **Etkileşimli Süreç Tablosu:**
+- `↑` / `↓` veya Vim tuşlarıyla (`j` / `k`) akıcı gezinin.
+- **Bellek (`m`)**, **CPU (`c`)**, **PID (`p`)** veya **Ad (`n`)** ölçütüne göre anında sıralayın.
+- `/` tuşuyla süreçleri anlık arayın ve filtreleyin.
+- Kontrolden çıkan veya donmuş süreçleri `Shift + K` ya da `Del` ile sonlandırın.
+- **Bellek Güvenli:** %100 güvenli Rust, sıfır `unsafe` bloğu, sınır kontrollü sistem telemetrisi.
+- **Ultra Hafif:** Yaklaşık ~2 MB RAM kullanır ve boştayken ~%0 CPU tüketir.
 
 ---
 
-## ⌨️ Kısayollar
+## Kısayollar
 
 | Tuş | İşlem |
 | :--- | :--- |
@@ -35,7 +39,7 @@
 
 ---
 
-## 🚀 Kurulum ve Çalıştırma
+## Kurulum ve Çalıştırma
 
 ### Seçenek 1: Taşınabilir İkili (Portable)
 [**Releases**](https://github.com/herkunftrlx/rust-manager/releases) sayfasından güncel `rust-manager.exe` (veya `rust-manager-windows-x64.zip`) dosyasını indirip doğrudan terminalden çalıştırabilirsiniz.
@@ -64,7 +68,7 @@ rust-manager
 
 ---
 
-## 🏗️ Mimari ve Teknoloji Yığını
+## Mimari ve Teknoloji Yığını
 
 - **[ratatui](https://github.com/ratatui/ratatui)** — Çift tamponlu kare farkı (frame diffing) ile modern terminal arayüzü çizimi.
 - **[crossterm](https://github.com/crossterm-rs/crossterm)** — Doğrudan Windows konsol girişi ve ham mod yönetimi.
@@ -72,7 +76,7 @@ rust-manager
 
 ---
 
-## 🔐 Doğrulama (SHA-256 ve Derleme Kanıtı)
+## Doğrulama (SHA-256 ve Derleme Kanıtı)
 
 Her resmi Windows sürüm ikilisi, doğrudan bu deponun kaynak kodundan GitHub Actions (`windows-latest`) üzerinde derlenir; `SHA256SUMS.txt` dosyası ve kriptografik **GitHub Build Provenance Attestation** ile yayımlanır:
 
@@ -86,6 +90,6 @@ gh attestation verify .\rust-manager.exe --repo herkunftrlx/rust-manager
 
 ---
 
-## 📄 Lisans
+## Lisans
 
-[MIT Lisansı](LICENSE) altında lisanslanmıştır. Deniz (**`@herkunftrlx`**) tarafından 🦀 ve ☕ ile tasarlandı.
+[MIT Lisansı](LICENSE) altında lisanslanmıştır. Deniz (**`@herkunftrlx`**) tarafından 🦀 ile tasarlandı.
