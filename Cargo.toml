@@ -2,7 +2,7 @@
 name = "rust-manager"
 version = "0.1.0"
 edition = "2024"
-description = "A blazing-fast, interactive, pure-Rust Task Manager for Windows 11."
+description = "Windows 11 için saf Rust ile yazılmış, ultra hızlı, etkileşimli terminal Görev Yöneticisi."
 license = "MIT"
 repository = "https://github.com/herkunftrlx/rust-manager"
 

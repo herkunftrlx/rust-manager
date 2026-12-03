@@ -82,14 +82,14 @@ impl App {
         self.system.refresh_cpu_all();
         self.system.refresh_all();
 
-        // Update CPU history
+        // CPU geçmişini güncelle
         let global_cpu = self.system.global_cpu_usage().round() as u64;
         self.cpu_history.push(global_cpu);
         if self.cpu_history.len() > 40 {
             self.cpu_history.remove(0);
         }
 
-        // Collect and filter processes
+        // Süreçleri topla ve filtrele
         let filter_lower = self.filter.to_lowercase();
         let mut list: Vec<ProcessItem> = self
             .system
@@ -109,17 +109,17 @@ impl App {
             })
             .collect();
 
-        // Sort
+        // Sırala
         match self.sort_by {
             SortBy::Memory => list.sort_by_key(|p| Reverse(p.memory)),
             SortBy::Cpu => list.sort_by(|a, b| b.cpu.partial_cmp(&a.cpu).unwrap_or(std::cmp::Ordering::Equal)),
             SortBy::Pid => list.sort_by_key(|p| p.pid),
-            SortBy::Name => list.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase())),
+            SortBy::Name => list.sort_by_key(|a| a.name.to_lowercase()),
         }
 
         self.processes = list;
 
-        // Keep selection in bounds
+        // Seçili satırı geçerli sınırlar içinde tut
         if self.processes.is_empty() {
             self.selected_index = 0;
             self.table_state.select(None);
@@ -163,12 +163,12 @@ impl App {
             if let Some(process) = self.system.process(pid) {
                 if process.kill() {
                     self.status_msg = Some((
-                        format!("✓ Process terminated: {} (PID: {})", name, pid),
+                        format!("✓ Süreç sonlandırıldı: {} (PID: {})", name, pid),
                         Instant::now(),
                     ));
                 } else {
                     self.status_msg = Some((
-                        format!("✗ Failed to terminate: {} (PID: {}) - Access Denied?", name, pid),
+                        format!("✗ Süreç sonlandırılamadı: {} (PID: {}) — Erişim reddedildi mi?", name, pid),
                         Instant::now(),
                     ));
                 }
@@ -194,7 +194,7 @@ fn format_bytes(bytes: u64) -> String {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    // Setup terminal
+    // Terminali ayarla
     enable_raw_mode()?;
     let mut stdout = io::stdout();
     execute!(stdout, EnterAlternateScreen)?;
@@ -208,13 +208,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         Err(e) => Err(e),
     };
 
-    // Restore terminal
+    // Terminali eski hâline döndür
     disable_raw_mode()?;
     execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
     terminal.show_cursor()?;
 
     if let Err(err) = res {
-        eprintln!("Application Error: {err:?}");
+        eprintln!("Uygulama Hatası: {err:?}");
     }
 
     Ok(())
@@ -231,9 +231,10 @@ fn run_app(
         terminal.draw(|f| ui(f, app))?;
 
         let timeout = tick_rate.saturating_sub(last_tick.elapsed());
-        if event::poll(timeout)? {
-            if let Event::Key(key) = event::read()? {
-                if key.kind == KeyEventKind::Press {
+        if event::poll(timeout)?
+            && let Event::Key(key) = event::read()?
+            && key.kind == KeyEventKind::Press
+        {
                     if app.is_filtering {
                         match key.code {
                             KeyCode::Esc | KeyCode::Enter => {
@@ -286,8 +287,6 @@ fn run_app(
                             _ => {}
                         }
                     }
-                }
-            }
         }
 
         if last_tick.elapsed() >= tick_rate {
@@ -309,38 +308,38 @@ fn ui(f: &mut Frame, app: &mut App) {
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Length(3), // Header & System Specs
-            Constraint::Length(7), // Gauges & Sparkline (RAM & CPU)
-            Constraint::Min(8),    // Process Table
-            Constraint::Length(3), // Footer & Hotkeys
+            Constraint::Length(3), // Başlık ve Sistem Bilgileri
+            Constraint::Length(7), // Göstergeler ve Grafik (RAM ve CPU)
+            Constraint::Min(8),    // Süreç Tablosu
+            Constraint::Length(3), // Alt Bilgi ve Kısayollar
         ])
         .split(size);
 
-    // 1. Header Block
-    let host_name = System::host_name().unwrap_or_else(|_| "Host".into());
+    // 1. Başlık Bloğu
+    let host_name = System::host_name().unwrap_or_else(|_| "Bilgisayar".into());
     let os_name = System::name().unwrap_or_else(|_| "Windows".into());
     let uptime = System::uptime().unwrap_or(0);
     let hours = uptime / 3600;
     let mins = (uptime % 3600) / 60;
 
     let header_text = vec![
-        Span::styled("🦀 CRAB-TOP ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-        Span::raw("— Windows 11 Pure Rust Task Manager | Host: "),
+        Span::styled("🦀 RUST-MANAGER ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
+        Span::raw("— Windows 11 Saf Rust Görev Yöneticisi | Bilgisayar: "),
         Span::styled(host_name, Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)),
-        Span::raw(format!(" ({os_name}) | Uptime: {hours}h {mins}m")),
+        Span::raw(format!(" ({os_name}) | Çalışma Süresi: {hours}sa {mins}dk")),
     ];
     let header = Paragraph::new(Line::from(header_text))
         .alignment(Alignment::Center)
         .block(Block::default().borders(Borders::ALL).border_style(Style::default().fg(Color::DarkGray)));
     f.render_widget(header, chunks[0]);
 
-    // 2. Metrics Block (Split into CPU & RAM)
+    // 2. Ölçüm Bloğu (CPU ve RAM olarak ikiye bölünür)
     let metrics_chunks = Layout::default()
         .direction(Direction::Horizontal)
         .constraints([Constraint::Percentage(50), Constraint::Percentage(50)])
         .split(chunks[1]);
 
-    // 2a. CPU Block
+    // 2a. CPU Bloğu
     let global_cpu = app.system.global_cpu_usage();
     let cpu_cores = app.system.cpus().len();
     let cpu_chunks = Layout::default()
@@ -349,7 +348,7 @@ fn ui(f: &mut Frame, app: &mut App) {
         .split(metrics_chunks[0]);
 
     let cpu_gauge = Gauge::default()
-        .block(Block::default().title(format!(" CPU Usage: {:.1}% ({} Cores) ", global_cpu, cpu_cores)).borders(Borders::TOP | Borders::LEFT | Borders::RIGHT))
+        .block(Block::default().title(format!(" CPU Kullanımı: {:.1}% ({} Çekirdek) ", global_cpu, cpu_cores)).borders(Borders::TOP | Borders::LEFT | Borders::RIGHT))
         .gauge_style(
             if global_cpu > 80.0 {
                 Style::default().fg(Color::Red)
@@ -368,7 +367,7 @@ fn ui(f: &mut Frame, app: &mut App) {
         .style(Style::default().fg(Color::Cyan));
     f.render_widget(sparkline, cpu_chunks[1]);
 
-    // 2b. RAM Block
+    // 2b. RAM Bloğu
     let total_mem = app.system.total_memory();
     let used_mem = app.system.used_memory();
     let mem_pct = if total_mem > 0 {
@@ -381,7 +380,7 @@ fn ui(f: &mut Frame, app: &mut App) {
         .block(
             Block::default()
                 .title(format!(
-                    " Memory: {} / {} ({mem_pct}%) ",
+                    " Bellek: {} / {} ({mem_pct}%) ",
                     format_bytes(used_mem),
                     format_bytes(total_mem)
                 ))
@@ -399,25 +398,25 @@ fn ui(f: &mut Frame, app: &mut App) {
         .percent(mem_pct);
     f.render_widget(ram_gauge, metrics_chunks[1]);
 
-    // 3. Process Table
+    // 3. Süreç Tablosu
     let sort_indicator = match app.sort_by {
-        SortBy::Memory => "Sort: [M]emory ▼",
-        SortBy::Cpu => "Sort: [C]PU ▼",
-        SortBy::Pid => "Sort: [P]ID ▲",
-        SortBy::Name => "Sort: [N]ame ▲",
+        SortBy::Memory => "Sıralama: [M] Bellek ▼",
+        SortBy::Cpu => "Sıralama: [C] CPU ▼",
+        SortBy::Pid => "Sıralama: [P] PID ▲",
+        SortBy::Name => "Sıralama: [N] Ad ▲",
     };
 
     let filter_text = if app.is_filtering {
-        format!(" | Filter: {}█ (Press Enter to finish)", app.filter)
+        format!(" | Filtre: {}█ (Bitirmek için Enter)", app.filter)
     } else if !app.filter.is_empty() {
-        format!(" | Filter: '{}' (Press / to edit)", app.filter)
+        format!(" | Filtre: '{}' (Düzenlemek için /)", app.filter)
     } else {
         "".to_string()
     };
 
-    let table_title = format!(" Processes ({}) [{sort_indicator}{filter_text}] ", app.processes.len());
+    let table_title = format!(" Süreçler ({}) [{sort_indicator}{filter_text}] ", app.processes.len());
 
-    let header_cells = ["PID", "Process Name", "Memory", "CPU %"]
+    let header_cells = ["PID", "Süreç Adı", "Bellek", "CPU %"]
         .iter()
         .map(|h| Cell::from(*h).style(Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)));
     let header_row = Row::new(header_cells).height(1).bottom_margin(1);
@@ -457,8 +456,8 @@ fn ui(f: &mut Frame, app: &mut App) {
         rows,
         [
             Constraint::Length(10), // PID
-            Constraint::Min(25),    // Name
-            Constraint::Length(16), // Memory
+            Constraint::Min(25),    // Ad
+            Constraint::Length(16), // Bellek
             Constraint::Length(12), // CPU
         ],
     )
@@ -479,7 +478,7 @@ fn ui(f: &mut Frame, app: &mut App) {
 
     f.render_stateful_widget(table, chunks[2], &mut app.table_state);
 
-    // 4. Footer & Status Line
+    // 4. Alt Bilgi ve Durum Satırı
     let status_line = if let Some((msg, created)) = &app.status_msg {
         if created.elapsed() < Duration::from_secs(4) {
             Line::from(vec![
@@ -502,16 +501,16 @@ fn ui(f: &mut Frame, app: &mut App) {
 fn default_footer() -> Line<'static> {
     Line::from(vec![
         Span::styled("[q]", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-        Span::raw(" Quit  "),
+        Span::raw(" Çıkış  "),
         Span::styled("[↑/↓ j/k]", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-        Span::raw(" Navigate  "),
+        Span::raw(" Gezin  "),
         Span::styled("[m]", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-        Span::raw(" Sort RAM  "),
+        Span::raw(" Bellek Sırala  "),
         Span::styled("[c]", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-        Span::raw(" Sort CPU  "),
+        Span::raw(" CPU Sırala  "),
         Span::styled("[/]", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
-        Span::raw(" Filter  "),
+        Span::raw(" Filtrele  "),
         Span::styled("[Shift+K/Del]", Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)),
-        Span::raw(" Kill Process"),
+        Span::raw(" Süreci Sonlandır"),
     ])
 }

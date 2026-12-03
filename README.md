@@ -1,71 +1,91 @@
-# 🦀 crab-top
+# 🦀 rust-manager (crab-top)
 
-> A blazing-fast, interactive, pure-Rust Task Manager & Process Monitor for Windows 11.  
-> Zero C++ footguns. Zero memory leaks. Zero runtime lag.
-
----
-
-## ⚡ Features
-
-- 📊 **Real-time Gauges:** Visual CPU and RAM usage gauges with dynamic color indicators.
-- 📈 **CPU History Sparkline:** Live moving graph of global processor load.
-- 📋 **Interactive Process Table:**
-  - Navigate seamlessly with `↑` / `↓` or Vim keys (`j` / `k`).
-  - Sort on the fly by **Memory (`m`)**, **CPU (`c`)**, **PID (`p`)**, or **Name (`n`)**.
-  - Search & filter processes instantly with `/`.
-  - Terminate runaway or frozen processes with `Shift+K` or `Del`.
-- 🛡️ **Memory-Safe:** 100% safe Rust, 0 `unsafe` blocks, bounds-checked system telemetry.
-- 🪶 **Ultra Lightweight:** Uses ~2 MB RAM and 0% idle CPU while idling.
+> Windows 11 için saf Rust ile yazılmış; ışık hızında, etkileşimli terminal Görev Yöneticisi ve Süreç İzleyici.  
+> C++ tuzakları yok. Bellek sızıntısı yok. Çalışma zamanı takılması yok.
 
 ---
 
-## ⌨️ Keybindings
+## ⚡ Özellikler
 
-| Key | Action |
+- 📊 **Gerçek Zamanlı Göstergeler:** Dinamik renk eşiklerine sahip görsel CPU ve RAM kullanım göstergeleri.
+- 📈 **CPU Geçmiş Grafiği (*Sparkline*):** Küresel işlemci yükünün canlı kayan grafiği.
+- 📋 **Etkileşimli Süreç Tablosu:**
+  - `↑` / `↓` veya Vim tuşlarıyla (`j` / `k`) akıcı gezinin.
+  - **Bellek (`m`)**, **CPU (`c`)**, **PID (`p`)** veya **Ad (`n`)** ölçütüne göre anında sıralayın.
+  - `/` tuşuyla süreçleri anlık arayın ve filtreleyin.
+  - Kontrolden çıkan veya donmuş süreçleri `Shift + K` ya da `Del` ile sonlandırın.
+- 🛡️ **Bellek Güvenli:** %100 güvenli Rust, sıfır `unsafe` bloğu, sınır kontrollü sistem telemetrisi.
+- 🪶 **Ultra Hafif:** Yaklaşık ~2 MB RAM kullanır ve boştayken ~%0 CPU tüketir.
+
+---
+
+## ⌨️ Kısayollar
+
+| Tuş | İşlem |
 | :--- | :--- |
-| `↑` / `k` | Move selection up |
-| `↓` / `j` | Move selection down |
-| `m` | Sort by **Memory** (descending) |
-| `c` | Sort by **CPU Usage** (descending) |
-| `p` | Sort by **PID** |
-| `n` | Sort alphabetically by **Name** |
-| `/` | Filter processes (type name, `Enter` to confirm, `Esc` to cancel) |
-| `Shift + K` / `Del` | Kill selected process |
-| `q` / `Esc` | Quit application |
+| `↑` / `k` | Seçimi yukarı taşı |
+| `↓` / `j` | Seçimi aşağı taşı |
+| `m` | **Belleğe** göre sırala (azalan) |
+| `c` | **CPU Kullanımına** göre sırala (azalan) |
+| `p` | **PID** numarasına göre sırala |
+| `n` | **Ada** göre alfabetik sırala |
+| `/` | Süreçleri filtrele (yazın, onay için `Enter`, iptal için `Esc`) |
+| `Shift + K` / `Del` | Seçili süreci sonlandır |
+| `q` / `Esc` | Uygulamadan çık |
 
 ---
 
-## 🚀 Installation & Running
+## 🚀 Kurulum ve Çalıştırma
 
-### Prerequisites
-Make sure you have [Rust & Cargo](https://rustup.rs/) installed.
+### Seçenek 1: Taşınabilir İkili (Portable)
+[**Releases**](https://github.com/herkunftrlx/rust-manager/releases) sayfasından güncel `rust-manager.exe` (veya `rust-manager-windows-x64.zip`) dosyasını indirip doğrudan terminalden çalıştırabilirsiniz.
 
-### Run directly:
+### Seçenek 2: Kaynak Koddan Derleme ve Kurulum
+
+Sisteminizde [Rust & Cargo](https://rustup.rs/) kurulu olmalıdır.
+
 ```powershell
-git clone https://github.com/your-username/crab-top.git
-cd crab-top
+git clone https://github.com/herkunftrlx/rust-manager.git
+cd rust-manager
 cargo run --release
 ```
 
-### Install globally on Windows:
+Windows üzerinde her yerden çalıştırmak için genel kurulum yapabilirsiniz:
+
 ```powershell
 cargo install --path .
 ```
-Now you can launch it from any terminal by simply typing:
+
+Artık herhangi bir terminalden şu komutu yazarak başlatabilirsiniz:
+
 ```powershell
-crab-top
+rust-manager
 ```
 
 ---
 
-## 🏗️ Architecture & Stack
+## 🏗️ Mimari ve Teknoloji Yığını
 
-- **[ratatui](https://github.com/ratatui/ratatui)** — Modern terminal UI rendering with double-buffered frame diffing.
-- **[crossterm](https://github.com/crossterm-rs/crossterm)** — Direct Windows console input and raw mode handling.
-- **[sysinfo](https://github.com/GuillaumeGomez/sysinfo)** — Native Windows NT / Win32 process and hardware telemetry.
+- **[ratatui](https://github.com/ratatui/ratatui)** — Çift tamponlu kare farkı (frame diffing) ile modern terminal arayüzü çizimi.
+- **[crossterm](https://github.com/crossterm-rs/crossterm)** — Doğrudan Windows konsol girişi ve ham mod yönetimi.
+- **[sysinfo](https://github.com/GuillaumeGomez/sysinfo)** — Yerel Windows NT / Win32 süreç ve donanım telemetrisi.
 
 ---
 
-## 📄 License
+## 🔐 Doğrulama (SHA-256 ve Derleme Kanıtı)
 
-MIT License. Designed with 🦀 and ☕ by Deniz.
+Her resmi Windows sürüm ikilisi, doğrudan bu deponun kaynak kodundan GitHub Actions (`windows-latest`) üzerinde derlenir; `SHA256SUMS.txt` dosyası ve kriptografik **GitHub Build Provenance Attestation** ile yayımlanır:
+
+```powershell
+# SHA256SUMS.txt veya GitHub Release tablosundaki değerle karşılaştırın
+Get-FileHash .\rust-manager.exe -Algorithm SHA256
+
+# İsteğe bağlı: İkili dosyanın bu GitHub deposundan derlendiğini kriptografik olarak doğrulayın
+gh attestation verify .\rust-manager.exe --repo herkunftrlx/rust-manager
+```
+
+---
+
+## 📄 Lisans
+
+[MIT Lisansı](LICENSE) altında lisanslanmıştır. Deniz (**`@herkunftrlx`**) tarafından 🦀 ve ☕ ile tasarlandı.

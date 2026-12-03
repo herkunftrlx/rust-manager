@@ -1,37 +1,99 @@
-name: Release
+name: Windows Taşınabilir İkiliyi Derle ve Yayınla
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
 
 jobs:
-  build-and-release:
+  build-windows:
+    name: Windows x64 Taşınabilir EXE Derleme
     runs-on: windows-latest
-    permissions:
-      contents: write
-
     steps:
-      - name: Checkout repository
+      - name: Depoyu indir
         uses: actions/checkout@v4
 
-      - name: Install Rust toolchain
+      - name: Rust Stable araç zincirini kur
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Build Release Binary
+      - name: Birim test paketini çalıştır
+        run: cargo test
+
+      - name: Optimize edilmiş Release ikilisini derle
         run: cargo build --release
 
-      - name: Package Windows Artifact
-        shell: powershell
+      - name: Taşınabilir arşivi paketle
+        shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist
-          Copy-Item target\release\rust-manager.exe dist\
-          Copy-Item README.md dist\
-          Copy-Item LICENSE dist\
-          Compress-Archive -Path dist\* -DestinationPath rust-manager-windows-x64.zip
+          Copy-Item target/release/rust-manager.exe dist/rust-manager.exe
+          Copy-Item README.md dist/README.md
+          Copy-Item LICENSE dist/LICENSE
+          Compress-Archive -Path dist/* -DestinationPath rust-manager-windows-x64.zip -Force
 
-      - name: Create GitHub Release
+      - name: SHA-256 özetlerini hesapla
+        id: checksums
+        shell: pwsh
+        run: |
+          $exeHash = (Get-FileHash "target/release/rust-manager.exe" -Algorithm SHA256).Hash.ToUpperInvariant()
+          $zipHash = (Get-FileHash "rust-manager-windows-x64.zip" -Algorithm SHA256).Hash.ToUpperInvariant()
+          $content = "$exeHash  rust-manager.exe`n$zipHash  rust-manager-windows-x64.zip`n"
+          [System.IO.File]::WriteAllText((Join-Path $PWD "SHA256SUMS.txt"), $content, [System.Text.UTF8Encoding]::new($false))
+          "exe_sha256=$exeHash" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          "zip_sha256=$zipHash" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          Write-Host "rust-manager.exe SHA-256: $exeHash"
+          Write-Host "rust-manager-windows-x64.zip SHA-256: $zipHash"
+
+      - name: Derleme Kanıtı (Build Provenance) oluştur
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            target/release/rust-manager.exe
+            rust-manager-windows-x64.zip
+
+      - name: Derleme çıktılarını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-manager-windows-x64
+          path: |
+            target/release/rust-manager.exe
+            rust-manager-windows-x64.zip
+            SHA256SUMS.txt
+
+      - name: GitHub Sürümü (Release) oluştur veya güncelle
         uses: softprops/action-gh-release@v2
         with:
-          files: rust-manager-windows-x64.zip
-          generate_release_notes: true
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.1.0' }}
+          name: "🦀 rust-manager ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.1.0' }} — Saf Rust Windows Görev Yöneticisi (Windows x64)"
+          body: |
+            ### 🦀 rust-manager / crab-top (Taşınabilir Windows x64)
+            - **Gerçek Zamanlı Göstergeler ve CPU Grafiği:** Dinamik renkli CPU / Bellek göstergeleri ve anlık CPU geçmişi grafiği (sparkline).
+            - **Etkileşimli Süreç Tablosu:** `↑`/`↓` veya `j`/`k` ile gezinme; Bellek (`m`), CPU (`c`), PID (`p`) veya Ad (`n`) sırasına göre anında sıralama; `/` ile canlı filtreleme ve `Shift+K`/`Del` ile süreç sonlandırma.
+            - **%100 Bellek Güvenli Saf Rust:** Sıfır `unsafe` bloğu, `ratatui` + `crossterm` + `sysinfo` ile düşük bellek (~2 MB RAM) ve boşta ~%0 CPU tüketimi.
+
+            ### 🔐 SHA-256 Doğrulama
+            GitHub Actions (`windows-latest`) üzerinde doğrudan kaynak koddan derlenmiş ve kriptografik Derleme Kanıtı (Build Provenance Attestation) ile imzalanmıştır.
+
+            | Dosya | SHA-256 |
+            |---|---|
+            | `rust-manager.exe` | `${{ steps.checksums.outputs.exe_sha256 }}` |
+            | `rust-manager-windows-x64.zip` | `${{ steps.checksums.outputs.zip_sha256 }}` |
+
+            ```powershell
+            # İndirdiğiniz dosyanın SHA-256 özetini kontrol edin
+            Get-FileHash .\rust-manager.exe -Algorithm SHA256
+            # İsteğe bağlı: Dosyanın bu GitHub deposundan derlendiğini kriptografik olarak doğrulayın
+            gh attestation verify .\rust-manager.exe --repo ${{ github.repository }}
+            ```
+          files: |
+            target/release/rust-manager.exe
+            rust-manager-windows-x64.zip
+            SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
