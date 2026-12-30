@@ -9,6 +9,15 @@
 > Windows 11 için saf Rust ile yazılmış; ışık hızında, etkileşimli terminal Görev Yöneticisi ve Süreç İzleyici.  
 > C++ tuzakları yok. Bellek sızıntısı yok. Çalışma zamanı takılması yok.
 
+## Hızlı Kurulum
+
+- **Taşınabilir İkili (Portable):** [**Releases**](https://github.com/herkunftrlx/rust-manager/releases/latest) sayfasından `rust-manager-windows-x64.zip` dosyasını indirip doğrudan çalıştırabilirsin.
+- **Cargo ile Tek Komutla:**
+
+```powershell
+cargo install --git https://github.com/herkunftrlx/rust-manager
+```
+
 ---
 
 ## Özellikler
