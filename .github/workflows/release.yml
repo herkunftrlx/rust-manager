@@ -4,7 +4,13 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -21,9 +27,14 @@ jobs:
 
       - name: Rust Stable araç zincirini kur
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
 
       - name: Birim test paketini çalıştır
         run: cargo test
+
+      - name: Clippy statik analizini çalıştır
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Optimize edilmiş Release ikilisini derle
         run: cargo build --release
@@ -51,6 +62,7 @@ jobs:
           Write-Host "rust-manager-windows-x64.zip SHA-256: $zipHash"
 
       - name: Derleme Kanıtı (Build Provenance) oluştur
+        if: github.event_name != 'pull_request'
         uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
@@ -67,6 +79,7 @@ jobs:
             SHA256SUMS.txt
 
       - name: GitHub Sürümü (Release) oluştur veya güncelle
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v0.1.0' }}

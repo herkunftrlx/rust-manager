@@ -4,6 +4,8 @@
 
 # rust-manager (crab-top)
 
+> **English overview:** Ultra-fast, interactive Windows 11 terminal Task Manager and live process monitor written in 100% safe pure Rust (`ratatui`, `crossterm`, `sysinfo`) — real-time CPU sparkline, memory/CPU/PID/name sorting, live `/` search filter, and process kill (`Shift+K`/`Del`).
+
 > Windows 11 için saf Rust ile yazılmış; ışık hızında, etkileşimli terminal Görev Yöneticisi ve Süreç İzleyici.  
 > C++ tuzakları yok. Bellek sızıntısı yok. Çalışma zamanı takılması yok.
 
